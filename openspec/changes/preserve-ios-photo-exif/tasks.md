@@ -17,10 +17,12 @@
 - [x] 3.2 保持现有输出路径、完成回调、宽高比和前置摄像头镜像行为不变。
 - [x] 3.3 保持 `saveGPSLocation` 语义不变：仅在启用且位置数据可用时新增 CamerAwesome GPS metadata。
 - [x] 3.4 检查方向相关 metadata 字段，避免保存的 JPEG 包含与处理后图片方向矛盾的值。
+- [x] 3.5 在 iOS `setupCameraSensors` 创建 preview 后立即应用初始 `exifPreferences.saveGPSLocation`，确保 `SaveConfig.photo` 中的配置首次拍照即生效。
+- [x] 3.6 授权通过后启动 `LocationController` 定位更新，并在拍照时把 preview 持有的最新 location 传入 `CameraPictureController`。
 
 ## 4. 验证
 
 - [x] 4.1 为递归 metadata 合并行为增加聚焦的 Objective-C unit/helper 测试，包括嵌套 EXIF/TIFF/GPS 字典。
 - [ ] 4.2 验证 iOS 拍照输出在保存后仍保留代表性的原始 EXIF 字段，例如 ISO、曝光时间、焦距和镜头 metadata。
-- [ ] 4.3 分别验证 `saveGPSLocation` 启用和禁用时的 GPS 行为符合预期。
+- [ ] 4.3 分别验证 `saveGPSLocation` 启用和禁用时的 GPS 行为符合预期，包括仅通过 `SaveConfig.photo(exifPreferences: ExifPreferences(saveGPSLocation: true))` 设置初始值的场景。
 - [x] 4.4 运行仓库中可用的相关 Flutter/iOS analysis 或测试，并记录任何环境限制。

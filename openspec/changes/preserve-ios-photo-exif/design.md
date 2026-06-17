@@ -42,9 +42,22 @@ iOS 图片控制器从 `AVCapturePhotoOutput` 接收 JPEG 数据，通过 `UIIma
 
    在 `NSData+Exif` 附近增加或更新 helper 方法，或增加一个小的 Objective-C 工具，避免 controller 自己承担字典合并细节。controller 应只负责收集原始 metadata 和插件 metadata，然后交给 helper 处理。
 
+5. iOS setup 阶段必须应用初始 EXIF 偏好。
+
+   `SaveConfig.photo(exifPreferences: ExifPreferences(saveGPSLocation: true))` 会在初始化时通过 Pigeon 传到 `setupCameraSensors`。iOS native preview 创建完成后必须立即调用 `setExifPreferencesGPSLocation`，把初始 `saveGPSLocation` 写入 `SingleCameraPreview` 或 `MultiCameraPreview` 的 `_saveGPSLocation`，否则只有后续显式调用 `setExifPreferences` 或点击位置按钮才会生效。
+
+   考虑过的替代方案：只依赖 Dart 侧 `PhotoCameraState.shouldSaveGpsLocation`。这无法覆盖用户只在 `SaveConfig.photo` 中声明初始偏好的常见用法，因此不合适。
+
+6. iOS GPS 写入复用 preview 的定位控制器。
+
+   授权通过后由 `LocationController` 启动定位更新，拍照时将 `_locationController.locationManager.location` 传给 `CameraPictureController`。`CameraPictureController` 只使用传入的 location 写 GPS EXIF，不再临时创建新的 `CLLocationManager` 后立即读取位置。
+
+   考虑过的替代方案：在拍照控制器内部新建 `CLLocationManager`。这通常还没有定位缓存，容易导致 `saveGPSLocation: true` 但 GPS EXIF 为空。
+
 ## Risks / Trade-offs
 
 - 原始 metadata 可能包含处理前图片的方向或尺寸信息 -> 更新或校验 CamerAwesome 已经控制的方向相关字段，避免消费者拿到互相矛盾的方向 metadata。
 - iOS delegate API 会随系统版本不同而不同 -> 实现完成前需要覆盖现有 deprecated sample-buffer 方法，以及项目中存在的任何现代拍摄路径。
 - 部分 metadata key 可能不适合原样写回 -> 依赖 ImageIO finalization 结果，并避免仅因为可选 metadata 无法写入就让一次成功拍照失败。
+- iOS 定位授权刚通过后可能还没有第一条 location -> setup 阶段启动定位更新，并建议真机验证时在授权后等待短暂时间再拍照。
 - 真实 EXIF 的测试可能依赖设备 -> 为字典合并增加聚焦的 unit/helper 覆盖，并对 iOS 拍照输出做手动或集成验证。

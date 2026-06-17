@@ -145,7 +145,22 @@ FlutterEventSink physicalButtonEventSink;
     [self.texturesIds addObject:[NSNumber numberWithLongLong:textureId]];
   }
   
-  completion(@(YES), nil);
+  void (^applyInitialExifPreferences)(NSNumber * _Nullable, FlutterError * _Nullable) = ^(NSNumber * _Nullable result, FlutterError * _Nullable error) {
+    if (error != nil) {
+      completion(nil, error);
+      return;
+    }
+    completion(@(YES), nil);
+  };
+  
+  if (self.multiCamera != nil) {
+    [self.multiCamera setExifPreferencesGPSLocation:[exifPreferences.saveGPSLocation boolValue]
+                                         completion:applyInitialExifPreferences];
+    return;
+  }
+  [self.camera setExifPreferencesGPSLocation:[exifPreferences.saveGPSLocation boolValue]
+                                  completion:applyInitialExifPreferences];
+  return;
 }
 
 - (nullable NSNumber *)startWithError:(FlutterError * _Nullable __autoreleasing * _Nonnull)error {

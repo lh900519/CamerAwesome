@@ -17,6 +17,7 @@
                      orientation:(NSInteger)orientation
                   sensorPosition:(PigeonSensorPosition)sensorPosition
                  saveGPSLocation:(bool)saveGPSLocation
+                     gpsLocation:(nullable CLLocation *)gpsLocation
                mirrorFrontCamera:(bool)mirrorFrontCamera
                      aspectRatio:(AspectRatio)aspectRatio
                       completion:(nonnull void (^)(NSNumber * _Nullable, FlutterError * _Nullable))completion
@@ -29,6 +30,7 @@
   _completionBlock = callback;
   _sensorPosition = sensorPosition;
   _saveGPSLocation = saveGPSLocation;
+  _gpsLocation = gpsLocation;
   _aspectRatioType = aspectRatio;
   _mirrorFrontCamera = mirrorFrontCamera;
   
@@ -116,8 +118,7 @@ previewPhotoSampleBuffer:(CMSampleBufferRef)previewPhotoSampleBuffer
   
   // Save GPS location only if provided
   if (_saveGPSLocation) {
-    CLLocationManager *locationManager = [CLLocationManager new];
-    CLLocation *location = [locationManager location];
+    CLLocation *location = _gpsLocation;
     if (location) {
       [container addLocation:location];
     }

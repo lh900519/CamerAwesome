@@ -22,6 +22,7 @@ typedef void(^OnPictureTaken)(void);
 @interface CameraPictureController : NSObject <AVCapturePhotoCaptureDelegate>
 @property(readonly, nonatomic) NSString *path;
 @property(readonly, nonatomic) bool saveGPSLocation;
+@property(readonly, nonatomic, nullable) CLLocation *gpsLocation;
 @property(readonly, nonatomic) bool mirrorFrontCamera;
 @property(readonly, copy) void (^completion)(NSNumber * _Nullable, FlutterError * _Nullable);
 @property(readonly, nonatomic) PigeonSensorPosition sensorPosition;
@@ -36,6 +37,7 @@ typedef void(^OnPictureTaken)(void);
                 orientation:(NSInteger)orientation
             sensorPosition:(PigeonSensorPosition)sensorPosition
             saveGPSLocation:(bool)saveGPSLocation
+            gpsLocation:(nullable CLLocation *)gpsLocation
           mirrorFrontCamera:(bool)mirrorFrontCamera
                 aspectRatio:(AspectRatio)aspectRatio
                 completion:(nonnull void (^)(NSNumber * _Nullable, FlutterError * _Nullable))completion

@@ -33,6 +33,14 @@ iOS 拍照管线 SHALL 将 CamerAwesome 生成的 metadata 合并到原始 metad
 - **WHEN** `saveGPSLocation` 已启用且位置 metadata 可用
 - **THEN** 保存的 JPEG MUST 包含 CamerAwesome GPS metadata，同时保留无关的原始 GPS 字段
 
+#### Scenario: Initial GPS preference is applied during iOS setup
+- **WHEN** 应用通过 `SaveConfig.photo` 传入 `ExifPreferences(saveGPSLocation: true)` 并初始化 iOS camera
+- **THEN** native preview MUST 在首次拍照前启用 GPS 写入偏好，且不要求用户额外点击位置按钮
+
+#### Scenario: GPS metadata uses active location controller
+- **WHEN** iOS 定位授权已通过且 preview 的定位控制器已有最新 location
+- **THEN** 拍照保存 JPEG 时 MUST 使用该 location 写入 CamerAwesome GPS metadata
+
 #### Scenario: GPS is not added when disabled
 - **WHEN** `saveGPSLocation` 已禁用
 - **THEN** 保存的 JPEG MUST NOT 仅因为 EXIF 保留逻辑而新增 CamerAwesome GPS 位置字段

@@ -501,6 +501,7 @@
                                                                              orientation:_motionController.deviceOrientation
                                                                           sensorPosition:_cameraSensorPosition
                                                                          saveGPSLocation:_saveGPSLocation
+                                                                             gpsLocation:_locationController.locationManager.location
                                                                        mirrorFrontCamera:_mirrorFrontCamera
                                                                              aspectRatio:_aspectRatio
                                                                               completion:completion

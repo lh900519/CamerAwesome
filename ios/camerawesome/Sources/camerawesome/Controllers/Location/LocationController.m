@@ -30,6 +30,7 @@
       [self.locationManager requestWhenInUseAuthorization];
     }
   } else if (self.locationManager.authorizationStatus ==  kCLAuthorizationStatusAuthorizedAlways || self.locationManager.authorizationStatus == kCLAuthorizationStatusAuthorizedWhenInUse) {
+    [self.locationManager startUpdatingLocation];
     _grantedBlock();
   } else {
     _declinedBlock();
@@ -38,6 +39,7 @@
 
 - (void)locationManagerDidChangeAuthorization:(CLLocationManager *)manager {
   if (manager.authorizationStatus ==  kCLAuthorizationStatusAuthorizedAlways || manager.authorizationStatus == kCLAuthorizationStatusAuthorizedWhenInUse) {
+    [manager startUpdatingLocation];
     if (_grantedBlock != nil) {
       _grantedBlock();
     }
