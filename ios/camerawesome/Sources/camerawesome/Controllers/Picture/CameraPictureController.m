@@ -69,6 +69,31 @@
   return dest_data;
 }
 
+- (NSDictionary *)metadataFromImageData:(NSData *)imageData {
+  return [NSData metadataFromImageData:imageData];
+}
+
+- (NSNumber *)imagePropertyOrientationFromUIImageOrientation:(UIImageOrientation)imageOrientation {
+  switch (imageOrientation) {
+    case UIImageOrientationUp:
+      return @1;
+    case UIImageOrientationUpMirrored:
+      return @2;
+    case UIImageOrientationDown:
+      return @3;
+    case UIImageOrientationDownMirrored:
+      return @4;
+    case UIImageOrientationLeftMirrored:
+      return @5;
+    case UIImageOrientationRight:
+      return @6;
+    case UIImageOrientationRightMirrored:
+      return @7;
+    case UIImageOrientationLeft:
+      return @8;
+  }
+}
+
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-implementations"
 - (void)captureOutput:(AVCapturePhotoOutput *)output
@@ -93,7 +118,9 @@ previewPhotoSampleBuffer:(CMSampleBufferRef)previewPhotoSampleBuffer
   if (_saveGPSLocation) {
     CLLocationManager *locationManager = [CLLocationManager new];
     CLLocation *location = [locationManager location];
-    [container addLocation:location];
+    if (location) {
+      [container addLocation:location];
+    }
   }
   
   // we ignore this error because plugin can only be installed on iOS 11+
@@ -102,6 +129,7 @@ previewPhotoSampleBuffer:(CMSampleBufferRef)previewPhotoSampleBuffer
   NSData *data = [AVCapturePhotoOutput JPEGPhotoDataRepresentationForJPEGSampleBuffer:photoSampleBuffer
                                                              previewPhotoSampleBuffer:previewPhotoSampleBuffer];
 #pragma clang diagnostic pop
+  NSDictionary *originalMetadata = [self metadataFromImageData:data];
   
   UIImage *image = [UIImage imageWithCGImage:[UIImage imageWithData:data].CGImage
                                        scale:1.0
@@ -123,9 +151,12 @@ previewPhotoSampleBuffer:(CMSampleBufferRef)previewPhotoSampleBuffer
   
   UIImage *imageConverted = [self imageByCroppingImage:image toSize:CGSizeMake(outputWidth, outputHeight)];
   
-  image = [UIImage imageWithCGImage:[imageConverted CGImage] scale:0.0 orientation:[self getJpegOrientation]];
+  UIImageOrientation jpegOrientation = [self getJpegOrientation];
+  image = [UIImage imageWithCGImage:[imageConverted CGImage] scale:0.0 orientation:jpegOrientation];
 
-  NSData *imageWithExif = [UIImageJPEGRepresentation(image, 1.0) addExif:container];
+  NSData *imageWithExif = [UIImageJPEGRepresentation(image, 1.0) addExif:container
+                                                       preservingMetadata:originalMetadata
+                                                            orientation:[self imagePropertyOrientationFromUIImageOrientation:jpegOrientation]];
   
   bool success = [imageWithExif writeToFile:_path atomically:YES];
   if (!success) {
